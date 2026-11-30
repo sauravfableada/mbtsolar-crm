@@ -55,6 +55,7 @@
         $specs = $component['specifications'] ?? [];
         $make = trim((string) ($component['category'] ?? ''));
         $componentName = trim((string) ($component['name'] ?? ''));
+        $isInverter = preg_match('/\binverters?\b/i', $componentName);
         $isSolarPanel = preg_match('/^(?:panel)$|\bsolar\s+panels?\b/i', $componentName);
         $qty = $isSolarPanel ? trim((string) ($component['quantity'] ?? '')) : '';
 
@@ -106,6 +107,9 @@
         $makeWithSpecs = $make !== ''
             ? ($techSpecsHtml !== '—' ? $make . ' (' . $techSpecsHtml . ')' : $make)
             : ($techSpecsHtml !== '—' ? '(' . $techSpecsHtml . ')' : '—');
+        if ($isInverter && $make !== '') {
+            $makeWithSpecs = $make;
+        }
         $rowBg = '#ffffff';
         $componentRowIndex++;
     ?>
