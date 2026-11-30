@@ -325,7 +325,8 @@
                                         class="form-select @error('customer_id') is-invalid @enderror" required>
                                         <option value="">Select Customer</option>
                                         @foreach ($customers as $customer)
-                                            <option value="{{ $customer->id }}" @selected(old('customer_id') == $customer->id)>{{ $customer->name }}
+                                            <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" @selected(old('customer_id') == $customer->id)>
+                                                {{ $customer->name }}{{ filled($customer->phone) ? ' - ' . trim($customer->phone) : '' }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -999,7 +1000,10 @@
                     },
                     success: function(res) {
                         if (res.success && res.data) {
-                            let newOption = new Option(res.data.name, res.data.id, true, true);
+                            const customer = res.data;
+                            const phone = customer.phone || number;
+                            const newOption = new Option(customer.name + ' - ' + phone, customer.id, true, true);
+                            newOption.dataset.customerName = customer.name;
                             $('#select_customer').append(newOption).trigger('change');
                             $('#addCustomerModal').modal('hide');
                             $('#addCustomerQuickForm')[0].reset();

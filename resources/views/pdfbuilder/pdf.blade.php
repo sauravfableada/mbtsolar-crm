@@ -3137,7 +3137,7 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
                     'description' => '',
                     'specifications' => $specifications,
                     'image' => $product_image,
-                    'quantity' => $item['quantity'] ?? 0,
+                    'quantity' => $item['quantity'] ?? '',
                 ];
             }
         }
@@ -3182,38 +3182,29 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
     }
     
     $componentsIntroLength = pdf_rich_html_plain_length($componentsActive === 1 && $componentsDescRaw !== '' ? $componentsDescRaw : 'High-quality components from trusted Tier-1 OEMs, selected for performance, safety, and long-term ROI.');
-    $componentsRowCount = count($componentsData);
     $componentsPageClass = $_pageClass('p6');
     $componentsList = array_values($componentsData);
-    $componentsContinuationRowsPerPage = 7;
-    $componentsPages = [];
-    
-    if ($componentsRowCount === 0) {
-        $componentsPages[] = ['layout' => 'combined', 'rows' => []];
-    } elseif ($componentsRowCount <= 4) {
-        if ($componentsIntroLength > 420) {
-            $componentsPages[] = ['layout' => 'intro_block'];
-            $componentsPages[] = ['layout' => 'table', 'rows' => $componentsList];
-        } else {
-            $componentsPages[] = ['layout' => 'combined', 'rows' => $componentsList];
+    $componentsGenerationData = $estdata->generation_data ?? [];
+    if (!is_array($componentsGenerationData)) {
+        $componentsGenerationData = json_decode((string) $componentsGenerationData, true);
+    }
+    foreach ((array) ($componentsGenerationData['additional_charges'] ?? []) as $charge) {
+        if (!is_array($charge)) {
+            continue;
         }
+        $name = trim((string) ($charge['name'] ?? ''));
+        if ($name !== '' && (float) ($charge['price'] ?? 0) > 0) {
+            $componentsList[] = ['name' => $name];
+        }
+    }
+
+    $componentsRowsPerPage = 15;
+    if (count($componentsList) <= 4 && $componentsIntroLength <= 420) {
+        $componentsPages = [['layout' => 'combined', 'rows' => $componentsList]];
     } else {
-        if ($componentsIntroLength > 420) {
-            // Keep a long introduction on its own page, then show up to seven
-            // selected BOM items together in the details table.
-            $componentsPages[] = ['layout' => 'intro_block', 'rows' => []];
-            foreach (array_chunk($componentsList, $componentsContinuationRowsPerPage) as $componentsChunkRows) {
-                $componentsPages[] = ['layout' => 'table', 'rows' => $componentsChunkRows];
-            }
-        } else {
-            $firstPageRowCount = 4;
-            $componentsPages[] = [
-                'layout' => 'combined',
-                'rows' => array_slice($componentsList, 0, $firstPageRowCount),
-            ];
-            foreach (array_chunk(array_slice($componentsList, $firstPageRowCount), $componentsContinuationRowsPerPage) ?: [] as $componentsChunkRows) {
-                $componentsPages[] = ['layout' => 'table', 'rows' => $componentsChunkRows];
-            }
+        $componentsPages = [['layout' => 'intro_block', 'rows' => []]];
+        foreach (array_chunk($componentsList, $componentsRowsPerPage) as $componentsChunkRows) {
+            $componentsPages[] = ['layout' => 'table', 'rows' => $componentsChunkRows];
         }
     }
     
@@ -3273,14 +3264,12 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
             @include('pdfbuilder.partials.company-components-table', [
                 'componentsTableRows' => $componentsPage['rows'] ?? [],
                 'componentsTableStartIndex' => $componentsTableStartIndex,
-                'includeAdditionalCharges' => $isLastComponentsPage,
             ])
             <?php else: ?>
             @include('pdfbuilder.partials.company-components-title')
             @include('pdfbuilder.partials.company-components-table', [
                 'componentsTableRows' => $componentsPage['rows'] ?? [],
                 'componentsTableStartIndex' => $componentsTableStartIndex,
-                'includeAdditionalCharges' => $isLastComponentsPage,
             ])
             <?php endif; ?>
         </div>
