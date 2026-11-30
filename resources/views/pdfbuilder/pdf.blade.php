@@ -3145,8 +3145,8 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
                     $category_image = $category_image_map[$product_category_makes];
                 }
     
-                // Store ALL products
-                $uniqueKey = $product_id . '_' . $product_name_display;
+                // A single BOM product can be selected with several makes.
+                $uniqueKey = serialize([$product_id, $product_name_display, trim((string) $product_category_makes)]);
                 $componentsData[$uniqueKey] = [
                     'name' => $product_name_display,
                     'category' => $product_category_makes, // Make = Brand
@@ -3216,13 +3216,13 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
     }
 
     $componentsRowsPerPage = 15;
-    if (count($componentsList) <= 4 && $componentsIntroLength <= 420) {
-        $componentsPages = [['layout' => 'combined', 'rows' => $componentsList]];
-    } else {
+    if ($componentsIntroLength > 420 || count($componentsList) > 4) {
         $componentsPages = [['layout' => 'intro_block', 'rows' => []]];
         foreach (array_chunk($componentsList, $componentsRowsPerPage) as $componentsChunkRows) {
             $componentsPages[] = ['layout' => 'table', 'rows' => $componentsChunkRows];
         }
+    } else {
+        $componentsPages = [['layout' => 'combined', 'rows' => $componentsList]];
     }
     
     $componentsPageTotal = count($componentsPages);
