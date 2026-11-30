@@ -959,11 +959,21 @@ if (!empty($monthlyData)) {
 }
 
 // --- START PLACEHOLDER LOGIC ---
+$vendorPhoneData = $estdata->generation_data ?? [];
+if (is_string($vendorPhoneData)) {
+    $vendorPhoneData = json_decode($vendorPhoneData, true);
+}
+$vendorPhoneNumbers = $isInvoice ? [] : array_filter(
+    array_map('trim', explode(',', (string) ($vendorPhoneData['vendor_phone_numbers'] ?? ''))),
+    fn ($phone) => $phone !== ''
+);
+$vendorPhoneText = implode(', ', $vendorPhoneNumbers);
+$introCompanyPhone = $companySettings['phone'] ?? ($user['mobile'] ?? '--');
 $placeholders = [
     '{{client_name}}' => $preparedForName ?? '--',
     '{{client_address}}' => $hasClientAddress ? $clientAddress : '',
     '{{company_name}}' => $globalCompanyName ?? '--',
-    '{{company_contact}}' => $companySettings['phone'] ?? ($user['mobile'] ?? '--'),
+    '{{company_contact}}' => $introCompanyPhone,
     '{{company_website}}' => $companySettings['website'] ?? ($user['website'] ?? '--'),
     '{{sales_person_name}}' => $preparedByName ?? '--',
     '{{sales_person_designation}}' => $user['designation'] ?? '--',
@@ -1640,6 +1650,13 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
     <?php
     $companyInfo = isset($companyInfo) && is_array($companyInfo) ? $companyInfo : [];
     $companyDescriptionRaw = (string) ($companyInfo['company_description'] ?? '');
+    $introHasCompanyContact = str_contains($companyDescriptionRaw, '{{company_contact}}');
+    $introPhoneText = $introCompanyPhone && $introCompanyPhone !== '--'
+        ? $introCompanyPhone . ', ' . $vendorPhoneText
+        : $vendorPhoneText;
+    if ($vendorPhoneText !== '' && $introHasCompanyContact) {
+        $companyDescriptionRaw = str_replace('{{company_contact}}', esc($introPhoneText), $companyDescriptionRaw);
+    }
     
     // Strip existing inline styles/widths and enforce 100% width on images for DomPDF
     $companyDescriptionRaw = preg_replace_callback('/<img\s+([^>]+)>/i', function($matches) {

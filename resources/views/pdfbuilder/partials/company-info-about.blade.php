@@ -4,6 +4,9 @@
             <div class="pdf-rich-content pdf-rich-content-spacious pdf-company-page-about">
                 <?php if ($companyDescription !== ''): ?>
                     <?= $companyDescription ?>
+                    <?php if ($vendorPhoneText !== '' && !$introHasCompanyContact): ?>
+                        <p><?= esc($vendorPhoneText) ?></p>
+                    <?php endif; ?>
                 <?php elseif (($estdata->type ?? '') === 'residential'): ?>
                     <p style="margin-bottom: 14px; font-size: 16px; font-weight: normal;">Dear <strong><?= esc($preparedForName) ?></strong>,</p>
                     <p style="margin-bottom: 14px; font-size: 16px; text-align: justify; line-height: 1.65; font-weight: normal;">
@@ -19,9 +22,15 @@
                         Best Regards,<br><br>
                         <strong><?= e($profileUser->name ?? 'MBT SOLAR Team') ?></strong><br>
                         <?= esc($globalCompanyName) ?>
+                        <?php if ($vendorPhoneText !== ''): ?>
+                            <br><?= esc($introPhoneText) ?>
+                        <?php endif; ?>
                     </p>
                 <?php else: ?>
                     <p>We are on a mission to deliver 10,000 world-class solar installations ensuring maximum performance, durability, and ROI for every project.</p>
+                    <?php if ($vendorPhoneText !== ''): ?>
+                        <p><?= esc($introPhoneText) ?></p>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </td>
