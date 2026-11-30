@@ -129,6 +129,7 @@ class EstimateController extends Controller
             'attach_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
             'custom_logo' => 'nullable|file|mimes:jpg,jpeg,png',
             'custom_name' => 'nullable|string',
+            'custom_phone' => ['nullable', 'string', 'max:40', 'regex:/\A[+() .-]*\d[0-9() .-]*\z/'],
             'vendor_phone_numbers' => ['nullable', 'string', 'max:255', 'regex:/\A[+() .-]*\d[0-9() .-]*(?:,[+() .-]*\d[0-9() .-]*)*\z/'],
         ], [
             'customer_id.required' => 'Please select a customer',
@@ -253,6 +254,7 @@ class EstimateController extends Controller
                 'additional_charges' => $additionalCharges,
                 'custom_logo' => $customLogoPath,
                 'custom_name' => $request->input('custom_name'),
+                'custom_phone' => $request->input('custom_phone'),
                 'vendor_phone_numbers' => $request->input('vendor_phone_numbers'),
             ];
 
@@ -366,6 +368,7 @@ class EstimateController extends Controller
             'attach_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
             'custom_logo' => 'nullable|file|mimes:jpg,jpeg,png',
             'custom_name' => 'nullable|string',
+            'custom_phone' => ['nullable', 'string', 'max:40', 'regex:/\A[+() .-]*\d[0-9() .-]*\z/'],
             'vendor_phone_numbers' => ['nullable', 'string', 'max:255', 'regex:/\A[+() .-]*\d[0-9() .-]*(?:,[+() .-]*\d[0-9() .-]*)*\z/'],
         ], [
             'customer_id.required' => 'Please select a customer',
@@ -487,6 +490,7 @@ class EstimateController extends Controller
                 'additional_charges' => $additionalCharges,
                 'custom_logo' => $customLogoPath,
                 'custom_name' => $request->has('custom_name') ? $request->input('custom_name') : ($existingGenerationData['custom_name'] ?? null),
+                'custom_phone' => $request->input('custom_phone', $existingGenerationData['custom_phone'] ?? null),
                 'vendor_phone_numbers' => $request->input('vendor_phone_numbers', $existingGenerationData['vendor_phone_numbers'] ?? null),
             ];
 

@@ -73,7 +73,12 @@ if (!function_exists('normalize_pdf_image')) {
     $clientAddress = $valueOr($clientAddress, 'the project site');
     $preparedName = $valueOr(data_get($preparedUser, 'name'), $companyName . ' Team');
     $preparedTitle = $valueOr(data_get($preparedUser, 'job_title'), 'Solar Consultant');
-    $companyPhone = $valueOr($companySettings['phone'] ?? data_get($preparedUser, 'phone') ?? data_get($preparedUser, 'mobile'));
+    $generationData = data_get($doc, 'generation_data', []);
+    if (is_string($generationData)) {
+        $generationData = json_decode($generationData, true);
+    }
+    $companyPhone = $valueOr($generationData['custom_phone'] ?? '', $valueOr($companySettings['phone'] ?? data_get($preparedUser, 'phone') ?? data_get($preparedUser, 'mobile')));
+    $companyPhone = \App\Support\PdfContactPhone::withVendors($companyPhone, (string) ($generationData['vendor_phone_numbers'] ?? ''));
     $companyEmail = $valueOr($companySettings['email'] ?? data_get($preparedUser, 'email'));
     $companyWebsite = $valueOr($companySettings['website'] ?? data_get($preparedUser, 'website'));
     $contactParts = array_values(array_filter([$companyPhone, $companyEmail]));

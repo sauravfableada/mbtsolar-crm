@@ -652,10 +652,11 @@
                                             </div>
                                         @endif
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-3">
                                         <label class="form-label fw-semibold small">Name</label>
                                         <input type="text" name="custom_name" id="custom_name" class="form-control" placeholder="Enter Name" value="{{ old('custom_name', $savedCustomName) }}">
                                     </div>
+                                    @include('crm.estimates.partials.custom-phone', ['customPhone' => $generationData['custom_phone'] ?? ''])
                                 </div>
                             </div>
                         </div>

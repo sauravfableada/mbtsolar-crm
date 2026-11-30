@@ -611,10 +611,11 @@
                                         <label class="form-label fw-semibold small">Logo</label>
                                         <input type="file" name="custom_logo" id="custom_logo" class="form-control" accept="image/*">
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-3">
                                         <label class="form-label fw-semibold small">Name</label>
                                         <input type="text" name="custom_name" id="custom_name" class="form-control" placeholder="Enter Name" value="{{ old('custom_name') }}">
                                     </div>
+                                    @include('crm.estimates.partials.custom-phone')
                                 </div>
                             </div>
                         </div>
