@@ -963,17 +963,15 @@ $vendorPhoneData = $estdata->generation_data ?? [];
 if (is_string($vendorPhoneData)) {
     $vendorPhoneData = json_decode($vendorPhoneData, true);
 }
-$vendorPhoneNumbers = $isInvoice ? [] : array_filter(
-    array_map('trim', explode(',', (string) ($vendorPhoneData['vendor_phone_numbers'] ?? ''))),
-    fn ($phone) => $phone !== ''
-);
-$vendorPhoneText = implode(', ', $vendorPhoneNumbers);
-$introCompanyPhone = $companySettings['phone'] ?? ($user['mobile'] ?? '--');
+$customPhone = $isInvoice ? '' : trim((string) ($vendorPhoneData['custom_phone'] ?? ''));
+$vendorPhoneText = $isInvoice ? '' : \App\Support\PdfContactPhone::withVendors('', (string) ($vendorPhoneData['vendor_phone_numbers'] ?? ''));
+$introCompanyPhone = $customPhone !== '' ? $customPhone : ($companySettings['phone'] ?? $user['mobile'] ?? '--');
+$introPhoneText = \App\Support\PdfContactPhone::withVendors((string) $introCompanyPhone, $vendorPhoneText);
 $placeholders = [
     '{{client_name}}' => $preparedForName ?? '--',
     '{{client_address}}' => $hasClientAddress ? $clientAddress : '',
     '{{company_name}}' => $globalCompanyName ?? '--',
-    '{{company_contact}}' => $introCompanyPhone,
+    '{{company_contact}}' => esc($introPhoneText),
     '{{company_website}}' => $companySettings['website'] ?? ($user['website'] ?? '--'),
     '{{sales_person_name}}' => $preparedByName ?? '--',
     '{{sales_person_designation}}' => $user['designation'] ?? '--',
@@ -1651,12 +1649,6 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
     $companyInfo = isset($companyInfo) && is_array($companyInfo) ? $companyInfo : [];
     $companyDescriptionRaw = (string) ($companyInfo['company_description'] ?? '');
     $introHasCompanyContact = str_contains($companyDescriptionRaw, '{{company_contact}}');
-    $introPhoneText = $introCompanyPhone && $introCompanyPhone !== '--'
-        ? $introCompanyPhone . ', ' . $vendorPhoneText
-        : $vendorPhoneText;
-    if ($vendorPhoneText !== '' && $introHasCompanyContact) {
-        $companyDescriptionRaw = str_replace('{{company_contact}}', esc($introPhoneText), $companyDescriptionRaw);
-    }
     
     // Strip existing inline styles/widths and enforce 100% width on images for DomPDF
     $companyDescriptionRaw = preg_replace_callback('/<img\s+([^>]+)>/i', function($matches) {
@@ -3883,7 +3875,8 @@ if (!$_customLogoBase64ForPages && !empty($logoBase64) && str_starts_with($logoB
             <!-- Contact Information Footer (Black Box) -->
             <?php
             $companySettings = $companySettings ?? ($settings ?? []);
-            $userPhone = $companySettings['phone'] ?? ($user['phone'] ?? ($user['whatsapp'] ?? ($user['contact'] ?? ($user['whatsapp_no'] ?? ($user['contact_phone'] ?? '')))));
+            $userPhone = $customPhone !== '' ? $customPhone : ($companySettings['phone'] ?? $user['phone'] ?? $user['whatsapp'] ?? $user['contact'] ?? $user['whatsapp_no'] ?? $user['contact_phone'] ?? '');
+            $userPhone = \App\Support\PdfContactPhone::withVendors((string) $userPhone, $vendorPhoneText);
             $userEmail = $companySettings['company_email'] ?? ($companySettings['company_email'] ?? ($user['email'] ?? ($user['contact_email'] ?? '')));
             $userWebsite = $companySettings['company_name'] ?? ($user['website'] ?? '');
             $userAddress = $companySettings['company_address'] ?? ($user['address'] ?? '');

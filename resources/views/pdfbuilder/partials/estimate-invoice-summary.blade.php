@@ -102,12 +102,8 @@ $summaryEstimateNo = $estdata->estimate_no ?? ($estimate_no ?? '--');
 $summaryDate = ($estdata && !empty($estdata->estimate_date)) ? date('Y-m-d', strtotime($estdata->estimate_date)) : date('Y-m-d');
 $summaryCompanyName = $companySettings['company_name'] ?? $globalCompanyName ?? '--';
 $summaryCompanyAddress = $companySettings['company_address'] ?? $user['address'] ?? '';
-$summaryCompanyPhone = $companySettings['phone'] ?? $user['phone'] ?? $user['contact'] ?? '';
-if ($vendorPhoneText !== '') {
-    $summaryCompanyPhone = $summaryCompanyPhone && $summaryCompanyPhone !== '--'
-        ? $summaryCompanyPhone . ', ' . $vendorPhoneText
-        : $vendorPhoneText;
-}
+$summaryCompanyPhone = ($customPhone ?? '') !== '' ? $customPhone : ($companySettings['phone'] ?? $user['phone'] ?? $user['contact'] ?? '');
+$summaryCompanyPhone = \App\Support\PdfContactPhone::withVendors((string) $summaryCompanyPhone, $vendorPhoneText ?? '');
 $summaryEstimateTypeLabel = $estdata && isset($estdata->type) ? ucfirst((string) $estdata->type) : '--';
 $summarySolarMeterLabel = ($estdata && !empty($estdata->solar_meter_charges)) ? ucwords(str_replace('_', ' ', (string) $estdata->solar_meter_charges)) : '--';
 $summaryEstimateComment = $estdata && isset($estdata->estimate_comment) ? $estdata->estimate_comment : ($estdata->comment ?? '--');

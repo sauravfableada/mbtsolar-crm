@@ -18,7 +18,8 @@
     }
 
     // Attempt to grab admin/user phone and email if not already defined
-    $adminPhone = $companyPhone ?? data_get($user, 'phone') ?? data_get($user, 'mobile') ?? data_get($profileUser, 'phone') ?? data_get($profileUser, 'mobile') ?? '';
+    $adminPhone = ($customPhone ?? '') !== '' ? $customPhone : ($companyPhone ?? data_get($user, 'phone') ?? data_get($user, 'mobile') ?? data_get($profileUser, 'phone') ?? data_get($profileUser, 'mobile') ?? '');
+    $adminPhone = \App\Support\PdfContactPhone::withVendors((string) $adminPhone, $vendorPhoneText ?? '');
     $adminEmail = $companyEmail ?? data_get($companySettings, 'company_email') ?? data_get($companySettings, 'email') ?? data_get($user, 'company_email') ?? data_get($user, 'email') ?? data_get($profileUser, 'email') ?? '';
     $adminName = $customName ?: ($globalCompanyName ?? 'MBT SOLAR');
     
