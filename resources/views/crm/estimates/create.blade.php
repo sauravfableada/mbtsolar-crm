@@ -317,7 +317,7 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-6 create-step-1 active-step estimate-form-field-col">
+                        <div class="col-6 col-md-4 create-step-1 active-step estimate-form-field-col">
                             <label class="form-label fw-semibold mb-1">Select Customer <span class="text-danger">*</span></label>
                             <div class="d-flex align-items-start gap-2" style="min-width: 0;">
                                 <div class="flex-grow-1 w-100" style="min-width: 0;">
@@ -338,13 +338,15 @@
                             <div class="invalid-feedback" id="customer_id-error">Please select a customer</div>
                         </div>
 
-                        <div class="col-6 create-step-1 active-step estimate-form-field-col">
+                        <div class="col-6 col-md-4 create-step-1 active-step estimate-form-field-col">
                             <label class="form-label fw-semibold">Estimate Name <span class="text-danger">*</span></label>
                             <input type="text" name="estimate_name" id="estimate_name" value="{{ old('estimate_name') }}"
                                 class="form-control @error('estimate_name') is-invalid @enderror"
                                 placeholder="Enter estimate name" required>
                             <div class="invalid-feedback" id="estimate_name-error">Please enter estimate name</div>
                         </div>
+
+                        @include('crm.estimates.partials.vendor-phone-numbers')
 
                         <div class="col-12 create-step-1 active-step estimate-form-field-col">
                             <label class="form-label fw-semibold">Estimate Description</label>

@@ -129,6 +129,7 @@ class EstimateController extends Controller
             'attach_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
             'custom_logo' => 'nullable|file|mimes:jpg,jpeg,png',
             'custom_name' => 'nullable|string',
+            'vendor_phone_numbers' => ['nullable', 'string', 'max:255', 'regex:/\A[+() .-]*\d[0-9() .-]*(?:,[+() .-]*\d[0-9() .-]*)*\z/'],
         ], [
             'customer_id.required' => 'Please select a customer',
             'estimate_name.required' => 'Please enter estimate name',
@@ -252,6 +253,7 @@ class EstimateController extends Controller
                 'additional_charges' => $additionalCharges,
                 'custom_logo' => $customLogoPath,
                 'custom_name' => $request->input('custom_name'),
+                'vendor_phone_numbers' => $request->input('vendor_phone_numbers'),
             ];
 
             // Create estimate
@@ -364,6 +366,7 @@ class EstimateController extends Controller
             'attach_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
             'custom_logo' => 'nullable|file|mimes:jpg,jpeg,png',
             'custom_name' => 'nullable|string',
+            'vendor_phone_numbers' => ['nullable', 'string', 'max:255', 'regex:/\A[+() .-]*\d[0-9() .-]*(?:,[+() .-]*\d[0-9() .-]*)*\z/'],
         ], [
             'customer_id.required' => 'Please select a customer',
             'estimate_name.required' => 'Please enter estimate name',
@@ -484,6 +487,7 @@ class EstimateController extends Controller
                 'additional_charges' => $additionalCharges,
                 'custom_logo' => $customLogoPath,
                 'custom_name' => $request->has('custom_name') ? $request->input('custom_name') : ($existingGenerationData['custom_name'] ?? null),
+                'vendor_phone_numbers' => $request->input('vendor_phone_numbers', $existingGenerationData['vendor_phone_numbers'] ?? null),
             ];
 
             // Update estimate
