@@ -54,7 +54,9 @@
     <?php foreach ($componentsTableRows ?? $componentsData as $componentKey => $component):
         $specs = $component['specifications'] ?? [];
         $make = trim((string) ($component['category'] ?? ''));
-        $qty = trim((string) ($component['quantity'] ?? ''));
+        $componentName = trim((string) ($component['name'] ?? ''));
+        $isSolarPanel = preg_match('/^(?:panel)$|\bsolar\s+panels?\b/i', $componentName);
+        $qty = $isSolarPanel ? trim((string) ($component['quantity'] ?? '')) : '';
 
         $productImage = $component['image'] ?? $component['product_image'] ?? $component['photo'] ?? null;
         $productImagePath = null;
@@ -113,51 +115,11 @@
         </td>
         <td style="padding:5px 8px; font-size:16px; line-height:1.15; font-weight:bold; color:#ff0000; border:1px solid #000; text-align:center; vertical-align:middle; text-transform:uppercase;">
             <?= esc($component['name'] ?? '--') ?> <?= $makeWithSpecs !== '—' && $makeWithSpecs !== '' ? ' - ' . esc($makeWithSpecs) : '' ?>
+            <?= $qty !== '' ? ' (QTY: ' . esc($qty) . ')' : '' ?>
         </td>
     </tr>
     <?php endforeach; ?>
 
-    <?php
-    $additionalChargesBreakdown = [];
-    if (($includeAdditionalCharges ?? true) && isset($estdata) && !empty($estdata->generation_data)) {
-        $decodedAdditionalCharges = is_array($estdata->generation_data)
-            ? $estdata->generation_data
-            : json_decode((string) $estdata->generation_data, true);
-
-        $rawAdditionalCharges = [];
-        if (is_array($decodedAdditionalCharges) && !empty($decodedAdditionalCharges['additional_charges'])) {
-            $rawAdditionalCharges = (array) $decodedAdditionalCharges['additional_charges'];
-        }
-
-        if (!empty($rawAdditionalCharges)) {
-            $additionalChargesBreakdown = array_values(array_filter(array_map(function ($charge) {
-                if (!is_array($charge)) {
-                    return null;
-                }
-                $name = trim((string) ($charge['name'] ?? ''));
-                $price = (float) ($charge['price'] ?? 0);
-                if ($name === '' || $price <= 0) {
-                    return null;
-                }
-                return ['name' => $name];
-            }, $rawAdditionalCharges)));
-        }
-    }
-    ?>
-
-    <?php foreach ($additionalChargesBreakdown as $additionalCharge): 
-        $rowBg = '#ffffff';
-        $componentRowIndex++;
-    ?>
-    <tr style="page-break-inside:avoid; background:<?= $rowBg ?>;">
-        <td style="padding:5px 7px; font-size:16px; line-height:1.15; font-weight:bold; color:#ff0000; border:1px solid #000; text-align:center; vertical-align:middle;">
-            <?= $componentRowIndex ?>
-        </td>
-        <td style="padding:5px 8px; font-size:16px; line-height:1.15; font-weight:bold; color:#ff0000; border:1px solid #000; text-align:center; vertical-align:middle; text-transform:uppercase;">
-            <?= esc($additionalCharge['name']) ?>
-        </td>
-    </tr>
-    <?php endforeach; ?>
     </tbody>
 </table>
 

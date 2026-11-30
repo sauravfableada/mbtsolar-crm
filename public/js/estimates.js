@@ -2329,7 +2329,7 @@
 
         $(customerSelect).off('change.documentName').on('change.documentName', function () {
             const selectedOption = this.options[this.selectedIndex];
-            const customerName = (selectedOption?.textContent || '').trim();
+            const customerName = (selectedOption?.dataset.customerName ?? selectedOption?.textContent ?? '').trim();
 
             if (!this.value || !customerName) {
                 return;
